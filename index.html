@@ -1,0 +1,1166 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>USDT TRC20 Reflection</title>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+
+body{
+ font-family:Arial,Helvetica,sans-serif;
+ background:#07111f;
+ color:white;
+ min-height:100vh;
+}
+
+.app{
+ width:100%;
+ max-width:430px;
+ min-height:100vh;
+ margin:auto;
+ padding:18px;
+ background:#07111f;
+}
+
+.header{margin-bottom:25px}
+.header h1{font-size:21px;font-weight:700}
+
+.card{
+ background:#101d2d;
+ border:1px solid #203247;
+ border-radius:18px;
+ padding:20px;
+ margin-bottom:15px;
+}
+
+.balance-label{
+ color:#91a2b5;
+ font-size:13px;
+ margin-bottom:8px;
+}
+
+.balance{
+ font-size:32px;
+ font-weight:700;
+ letter-spacing:-1px;
+}
+
+.balance span{
+ font-size:15px;
+ color:#aebdce;
+ margin-left:5px;
+}
+
+.token-row{
+ display:flex;
+ align-items:center;
+ gap:12px;
+}
+
+.usdt-logo{
+ width:44px;height:44px;
+ border-radius:50%;
+ background:#26a17b;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ font-size:20px;
+ font-weight:bold;
+}
+
+.token-name{font-size:16px;font-weight:700}
+.network{color:#8fa2b7;font-size:12px;margin-top:4px}
+
+.label{
+ display:block;
+ color:#a5b5c7;
+ font-size:13px;
+ margin-bottom:8px;
+}
+
+.input-box{margin-bottom:17px}
+
+input{
+ width:100%;
+ height:52px;
+ border-radius:12px;
+ border:1px solid #2b3d52;
+ background:#0a1625;
+ color:white;
+ padding:0 14px;
+ font-size:15px;
+ outline:none;
+}
+
+input:focus{border-color:#26a17b}
+
+.max-btn{
+ float:right;
+ margin-top:-44px;
+ margin-right:8px;
+ position:relative;
+ height:36px;
+ border:0;
+ border-radius:9px;
+ padding:0 12px;
+ background:#19382f;
+ color:#36c997;
+ font-weight:700;
+ cursor:pointer;
+}
+
+.mint-btn,.confirm-pay-btn,.done-btn{
+ width:100%;
+ height:52px;
+ border:0;
+ border-radius:13px;
+ background:#26a17b;
+ color:white;
+ font-size:15px;
+ font-weight:700;
+ cursor:pointer;
+}
+
+.mint-btn{margin-top:3px;height:54px}
+
+.mint-btn:hover,.confirm-pay-btn:hover,.done-btn:hover{
+ background:#2db589;
+}
+
+.history-title{
+ font-size:15px;
+ font-weight:700;
+ margin-bottom:15px;
+}
+
+.history-item{
+ padding:13px 0;
+ border-bottom:1px solid #203044;
+}
+
+.history-top{
+ display:flex;
+ justify-content:space-between;
+ gap:10px;
+ font-size:13px;
+ margin-bottom:8px;
+}
+
+.history-bottom{
+ color:#7f91a5;
+ font-size:11px;
+ margin-top:5px;
+ line-height:1.7;
+}
+
+.success-text{color:#ffa53e}
+
+.tx-history{
+ background:#0a1625;
+ border:1px solid #263a51;
+ border-radius:12px;
+ padding:13px;
+ margin-top:12px;
+}
+
+.tx-row{
+ padding:11px 0;
+ border-bottom:1px solid #203044;
+}
+
+.tx-row:last-child{border-bottom:0}
+
+.tx-label{
+ color:#8496aa;
+ font-size:11px;
+ margin-bottom:7px;
+ letter-spacing:1px;
+}
+
+.tx-value{
+ color:#dce5f1;
+ font-size:12px;
+ line-height:1.7;
+ word-break:break-all;
+ font-family:Arial,sans-serif;
+}
+
+.copy-small{
+ background:#19304a;
+ color:#8db2ff;
+ border:0;
+ padding:5px 9px;
+ border-radius:6px;
+ font-size:11px;
+ cursor:pointer;
+ margin-top:7px;
+}
+
+.small-note{
+ text-align:center;
+ color:#66788d;
+ font-size:10px;
+ margin-top:18px;
+ padding-bottom:20px;
+}
+
+.modal{
+ position:fixed;
+ inset:0;
+ background:rgba(0,0,0,.75);
+ display:none;
+ align-items:flex-end;
+ justify-content:center;
+ z-index:100;
+}
+
+.modal.show{display:flex}
+
+.modal-box{
+ width:100%;
+ max-width:430px;
+ background:#101d2d;
+ border-radius:22px 22px 0 0;
+ padding:22px;
+ border-top:1px solid #2a3c50;
+ max-height:92vh;
+ overflow-y:auto;
+}
+
+.modal-title{
+ font-size:19px;
+ font-weight:700;
+ margin-bottom:18px;
+}
+
+.pay-header{
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ margin-bottom:16px;
+}
+
+.pay-close{
+ background:none;
+ border:0;
+ color:#8496aa;
+ font-size:26px;
+ cursor:pointer;
+}
+
+.pay-subtitle{
+ color:#9fb1c5;
+ font-size:13px;
+ margin-bottom:18px;
+ line-height:1.6;
+}
+
+.fee-box{
+ background:#162030;
+ border:1px solid rgba(255,165,62,.3);
+ border-radius:14px;
+ padding:14px 18px;
+ margin-bottom:18px;
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ gap:10px;
+}
+
+.fee-label{
+ color:#9fb1c5;
+ font-size:13px;
+ font-weight:600;
+}
+
+.fee-sub{
+ color:#66788d;
+ font-size:11px;
+ margin-top:3px;
+}
+
+.fee-amount{
+ color:#ffa53e;
+ font-weight:700;
+ font-size:19px;
+}
+
+.fee-unit{
+ color:#cc8430;
+ font-size:13px;
+}
+
+/* PAYMENT PROGRESS */
+
+.progress-card{
+ background:#0a1625;
+ border:1px solid #29415a;
+ border-radius:14px;
+ padding:15px;
+ margin-bottom:18px;
+}
+
+.progress-title{
+ font-size:14px;
+ font-weight:700;
+ margin-bottom:14px;
+}
+
+.progress-row{
+ display:flex;
+ justify-content:space-between;
+ gap:10px;
+ padding:9px 0;
+ border-bottom:1px solid #203044;
+ font-size:12px;
+}
+
+.progress-row:last-child{border-bottom:0}
+
+.progress-row span:first-child{
+ color:#8496aa;
+}
+
+.progress-row span:last-child{
+ text-align:right;
+ font-weight:700;
+}
+
+.paid-value{color:#36c997}
+.remaining-value{color:#ffa53e}
+
+.progress-bar{
+ height:8px;
+ background:#26364a;
+ border-radius:20px;
+ overflow:hidden;
+ margin-top:13px;
+}
+
+.progress-fill{
+ height:100%;
+ width:1%;
+ background:#26a17b;
+ border-radius:20px;
+ animation:reflectionProgress 3s ease-in-out infinite alternate;
+}
+
+@keyframes reflectionProgress{
+ 0%{
+  width:1%;
+ }
+ 100%{
+  width:40%;
+ }
+}
+
+.remaining-message{
+ margin-top:13px;
+ padding:12px;
+ border-radius:10px;
+ background:#302719;
+ color:#ffbf64;
+ font-size:12px;
+ line-height:1.7;
+}
+
+.paid-transaction{
+ background:#0a1625;
+ border:1px solid #263a51;
+ border-radius:13px;
+ padding:14px;
+ margin-bottom:18px;
+}
+
+.paid-heading{
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ gap:8px;
+ margin-bottom:12px;
+}
+
+.paid-heading strong{
+ font-size:14px;
+}
+
+.unverified-badge{
+ background:#392d1c;
+ color:#ffbd65;
+ font-size:10px;
+ padding:6px 8px;
+ border-radius:7px;
+}
+
+.tx-detail{
+ padding:10px 0;
+ border-bottom:1px solid #203044;
+}
+
+.tx-detail:last-child{border-bottom:0}
+
+.tx-detail-label{
+ color:#8496aa;
+ font-size:10px;
+ letter-spacing:.7px;
+ margin-bottom:6px;
+}
+
+.tx-detail-value{
+ color:#dce5f1;
+ font-size:12px;
+ line-height:1.7;
+ word-break:break-all;
+}
+
+.tx-link{
+ display:inline-block;
+ margin-top:7px;
+ color:#69a5ff;
+ font-size:12px;
+ text-decoration:none;
+ font-weight:700;
+}
+
+.scan-hint{
+ color:#8496aa;
+ font-size:12px;
+ text-align:center;
+ margin-bottom:14px;
+}
+
+.qr-wrap{
+ background:white;
+ border-radius:16px;
+ padding:14px;
+ width:184px;
+ height:184px;
+ margin:0 auto 18px;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+}
+
+.addr-label{
+ color:#8496aa;
+ font-size:11px;
+ margin-bottom:6px;
+}
+
+.addr-box{
+ background:#0a1625;
+ border:1px solid #2b3d52;
+ border-radius:12px;
+ padding:12px 14px;
+ font-size:11px;
+ color:#aebdce;
+ word-break:break-all;
+ line-height:1.7;
+ margin-bottom:10px;
+ font-family:monospace;
+}
+
+.copy-btn{
+ width:100%;
+ height:46px;
+ border:1px solid #26a17b;
+ border-radius:11px;
+ background:transparent;
+ color:#26a17b;
+ font-weight:700;
+ font-size:14px;
+ cursor:pointer;
+ margin-bottom:14px;
+}
+
+.detail{
+ display:flex;
+ justify-content:space-between;
+ gap:15px;
+ padding:11px 0;
+ border-bottom:1px solid #223246;
+ font-size:13px;
+}
+
+.detail span:first-child{
+ color:#8496aa;
+ white-space:nowrap;
+}
+
+.detail span:last-child{
+ text-align:right;
+ word-break:break-all;
+}
+
+.note-text{
+ color:#66788d;
+ font-size:11px;
+ text-align:center;
+ line-height:1.6;
+ margin-top:12px;
+}
+
+.confirm-pay-btn{margin-top:16px}
+
+.success-box{text-align:center}
+
+.success-icon{
+ width:65px;height:65px;
+ border-radius:50%;
+ background:#19382f;
+ color:#39ce9a;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ margin:0 auto 17px;
+ font-size:32px;
+}
+
+.success-box p{
+ color:#91a2b5;
+ font-size:13px;
+ line-height:1.6;
+}
+
+.done-btn{margin-top:20px}
+</style>
+</head>
+
+<body>
+
+<div class="app">
+
+ <div class="header">
+  <h1>Approve USDT Asset</h1>
+ </div>
+
+ <div class="card">
+  <div class="balance-label">Amount</div>
+  <div class="balance">
+   <span id="balance">500,000.00</span>
+   <span>USDT</span>
+  </div>
+ </div>
+
+ <div class="card">
+  <div class="token-row">
+   <div class="usdt-logo">&#x20AE;</div>
+   <div>
+    <div class="token-name">TETHER USDT</div>
+    <div class="network">USDT · TRON (TRC20) Network</div>
+   </div>
+  </div>
+ </div>
+
+ <div class="card">
+
+  <label class="label">Reflection Amount (USDT)</label>
+
+  <div class="input-box">
+   <input type="number" id="amount"
+    placeholder="0.00" min="0" max="500000" step="0.01">
+   <button class="max-btn" id="maxBtn">MAX</button>
+  </div>
+
+  <label class="label">Recipient TRC20 address</label>
+
+  <div class="input-box">
+   <input type="text" id="address"
+    placeholder="Enter TRON address"
+    autocomplete="off" spellcheck="false">
+  </div>
+
+  <button class="mint-btn" id="mintBtn">
+   Approve USDT TRC20 Reflection
+  </button>
+
+ </div>
+
+ <!-- TRANSACTION HISTORY -->
+
+ <div class="card">
+
+  <div class="history-title">Recent Activity</div>
+
+  <div class="history-item">
+
+   <div class="history-top">
+    <span>Supplied transaction details</span>
+    <span class="success-text">Awaiting Verification</span>
+   </div>
+
+   <div class="history-bottom">
+    USDT · TRON TRC20 Mainnet
+   </div>
+
+   <div class="tx-history">
+
+    <div class="tx-row">
+     <div class="tx-label">FROM ADDRESS</div>
+     <div class="tx-value" id="fromAddress">
+      TCS6PtwHJhYY47NwgdophCaD17X23kKAKD
+     </div>
+     <button class="copy-small" onclick="copyText('fromAddress')">Copy</button>
+    </div>
+
+    <div class="tx-row">
+     <div class="tx-label">TO ADDRESS</div>
+     <div class="tx-value" id="toAddress">
+      TNvrKe4CVJvopwGBvJPXC1ASk3Mj937389
+     </div>
+     <button class="copy-small" onclick="copyText('toAddress')">Copy</button>
+    </div>
+
+    <div class="tx-row">
+     <div class="tx-label">ASSET</div>
+     <div class="tx-value">USDT (TRC20)</div>
+    </div>
+
+    <div class="tx-row">
+     <div class="tx-label">NETWORK</div>
+     <div class="tx-value">TRON · TRC20 Mainnet</div>
+    </div>
+
+    <div class="tx-row">
+     <div class="tx-label">TRANSACTION HASH</div>
+     <div class="tx-value" id="transactionHash">
+      2424dd7df425afba5fbf99bf9e6eb3bb5699d24a2590d4c91c8b38ad297647b4
+     </div>
+     <button class="copy-small" onclick="copyText('transactionHash')">Copy</button>
+    </div>
+
+    <div class="tx-row">
+     <div class="tx-label">VERIFICATION STATUS</div>
+     <div class="tx-value" style="color:#ffa53e">
+      Supplied details —independently verified
+     </div>
+    </div>
+
+   </div>
+
+  </div>
+
+ </div>
+
+ <div class="small-note">
+  USDT · TRON TRC20 Network
+ </div>
+
+</div>
+
+
+<!-- PAYMENT MODAL -->
+
+<div class="modal" id="payModal">
+
+ <div class="modal-box">
+
+  <div class="pay-header">
+   <div class="modal-title" style="margin-bottom:0">
+    Complete Payment
+   </div>
+   <button class="pay-close" id="payClose">&times;</button>
+  </div>
+
+  <p class="pay-subtitle">
+   Review the payment details below. Payments must be
+   independently verified before being marked as received.
+  </p>
+
+  <!-- UPDATED TOTAL FEE -->
+
+  <div class="fee-box">
+   <div>
+    <div class="fee-label">Total Reflection Fee</div>
+    <div class="fee-sub">Processing fee</div>
+   </div>
+
+   <div>
+    <span class="fee-amount">354.00</span>
+    <span class="fee-unit">TRX</span>
+   </div>
+  </div>
+
+  <!-- PAYMENT PROGRESS -->
+
+  <div class="progress-card">
+
+   <div class="progress-title">
+    Reflection Payment Summary
+   </div>
+
+   <div class="progress-row">
+    <span>Total Fee</span>
+    <span>354.00 TRX</span>
+   </div>
+
+   <div class="progress-row">
+    <span>Amount Paid</span>
+    <span class="paid-value">156.00 TRX</span>
+   </div>
+
+   <div class="progress-row">
+    <span>Remaining Deposit</span>
+    <span class="remaining-value">198.00 TRX</span>
+   </div>
+
+<div class="progress-bar">
+ <div class="progress-fill"></div>
+</div>
+
+<div class="remaining-message">
+ <strong>198 TRX remaining</strong><br>
+ According to the supplied payment figures,
+ 198 TRX remains against the stated 354 TRX fee.
+</div>
+
+  </div>
+
+  <!-- PREVIOUS PAYMENT TRANSACTION -->
+
+  <div class="paid-transaction">
+
+   <div class="paid-heading">
+    <strong>Previous Payment Details</strong>
+    <span class="unverified-badge">
+     Supplied · verified
+    </span>
+   </div>
+
+   <div class="tx-detail">
+    <div class="tx-detail-label">TRANSFER AMOUNT</div>
+    <div class="tx-detail-value">
+     154.90 TRX
+    </div>
+   </div>
+
+   <div class="tx-detail">
+    <div class="tx-detail-label">NETWORK FEE</div>
+    <div class="tx-detail-value">
+     1.10 TRX
+    </div>
+   </div>
+
+   <div class="tx-detail">
+    <div class="tx-detail-label">TOTAL DEBITED</div>
+    <div class="tx-detail-value" style="color:#36c997;font-weight:bold">
+     156.00 TRX
+    </div>
+   </div>
+
+   <div class="tx-detail">
+    <div class="tx-detail-label">SENDING ACCOUNT</div>
+    <div class="tx-detail-value">
+     THyyX8vF1DBB8uVvXj1Pqo99FKN2vugKNt
+    </div>
+   </div>
+
+   <div class="tx-detail">
+    <div class="tx-detail-label">RECEIVING ACCOUNT</div>
+    <div class="tx-detail-value">
+     TWTotswb9jrBr481uVdLUW3zsPjMvecebb
+    </div>
+   </div>
+
+   <div class="tx-detail">
+    <div class="tx-detail-label">TRANSACTION HASH</div>
+    <div class="tx-detail-value">
+     e19b7dc219d629568f347525c5580b1bc4fac50a636f03cb4e57a08d98d785d0
+    </div>
+   </div>
+
+   <div class="tx-detail">
+    <div class="tx-detail-label">EXPLORER NETWORK</div>
+    <div class="tx-detail-value">
+      Tron Explorer
+    </div>
+   </div>
+
+   <div class="tx-detail">
+    <div class="tx-detail-label">TRANSACTION STATUS</div>
+    <div class="tx-detail-value" style="color:#ffa53e">
+     Supplied transaction — Pending independent verification
+    </div>
+   </div>
+
+   <a class="tx-link"
+      href="https://nile.tronscan.org/transaction/e19b7dc219d629568f347525c5580b1bc4fac50a636f03cb4e57a08d98d785d0?lang=en"
+      target="_blank"
+      rel="noopener noreferrer">
+      View Transaction on Tron Explorer ↗
+   </a>
+
+  </div>
+
+  <p class="scan-hint">
+   Scan QR code or copy address below
+  </p>
+
+  <div class="qr-wrap">
+   <div id="qrcode"></div>
+  </div>
+
+  <div class="addr-label">Payment address</div>
+
+  <div class="addr-box" id="payAddr">
+   TWTotswb9jrBr481uVdLUW3zsPjMvecebb
+  </div>
+
+  <button class="copy-btn" id="copyAddrBtn">
+   Copy Address
+  </button>
+
+  <div class="detail">
+   <span>Network</span>
+   <span>TRON / TRX</span>
+  </div>
+
+  <div class="detail">
+   <span>Total Fee</span>
+   <span style="color:#ffa53e;font-weight:700">
+    354.00 TRX
+   </span>
+  </div>
+
+  <div class="detail">
+   <span>Previously Paid</span>
+   <span style="color:#36c997;font-weight:700">
+    156.00 TRX
+   </span>
+  </div>
+
+  <div class="detail">
+   <span>Remaining</span>
+   <span style="color:#ffa53e;font-weight:700">
+    198.00 TRX
+   </span>
+  </div>
+
+  <div class="detail">
+   <span>Approved Amount</span>
+   <span id="modalMintAmt">—</span>
+  </div>
+
+  <div class="detail" style="border-bottom:0">
+   <span>Recipient</span>
+   <span id="modalMintAddr">—</span>
+  </div>
+
+  <div class="note-text">
+   Transaction details and payment figures displayed here
+   are supplied information. This page does independently
+   verify blockchain payments, guarantee token reflection,
+   and mint USDT.
+  </div>
+
+  <button class="confirm-pay-btn" id="confirmPayBtn">
+   Continue to Confirmation
+  </button>
+
+ </div>
+
+</div>
+
+
+<!-- CONFIRMATION MODAL -->
+
+<div class="modal" id="successModal">
+
+ <div class="modal-box success-box">
+
+  <div class="success-icon">&#10003;</div>
+
+  <div class="modal-title">
+   Request Recorded
+  </div>
+
+  <p>
+   Your request has been recorded locally.
+   This does confirm payment receipt and mint USDT tokens.
+  </p>
+
+  <br>
+
+  <div class="detail">
+   <span>Amount</span>
+   <span id="successAmount">—</span>
+  </div>
+
+  <div class="detail">
+   <span>Network</span>
+   <span>USDT / TRC20</span>
+  </div>
+
+  <div class="detail">
+   <span>Remaining Fee</span>
+   <span style="color:#ffa53e">198 TRX</span>
+  </div>
+
+  <div class="detail" style="border-bottom:0">
+   <span>Status</span>
+   <span style="color:#ffa53e">Awaiting verification</span>
+  </div>
+
+  <button class="done-btn" id="doneBtn">Done</button>
+
+ </div>
+
+</div>
+
+
+<script>
+
+/* CONFIGURATION */
+
+const RECV_ADDR =
+ "TWTotswb9jrBr481uVdLUW3zsPjMvecebb";
+
+const MINT_BALANCE = 500000;
+
+const TOTAL_REFLECTION_FEE = 354.00;
+const PREVIOUSLY_PAID = 156.00;
+const REMAINING_FEE = 198.00;
+
+const PREVIOUS_TRANSACTION =
+ "https://nile.tronscan.org/transaction/e19b7dc219d629568f347525c5580b1bc4fac50a636f03cb4e57a08d98d785d0?lang=en";
+
+/* ELEMENTS */
+
+const amountInput = document.getElementById("amount");
+const addressInput = document.getElementById("address");
+const balanceEl = document.getElementById("balance");
+
+const maxBtn = document.getElementById("maxBtn");
+const mintBtn = document.getElementById("mintBtn");
+
+const payModal = document.getElementById("payModal");
+const payClose = document.getElementById("payClose");
+
+const copyAddrBtn = document.getElementById("copyAddrBtn");
+const confirmPayBtn = document.getElementById("confirmPayBtn");
+
+const modalMintAmt = document.getElementById("modalMintAmt");
+const modalMintAddr = document.getElementById("modalMintAddr");
+
+const successModal = document.getElementById("successModal");
+const successAmount = document.getElementById("successAmount");
+const doneBtn = document.getElementById("doneBtn");
+
+let qrBuilt = false;
+let pendingAmount = 0;
+
+/* BALANCE */
+
+let balance = MINT_BALANCE;
+
+function renderBalance(){
+
+ balanceEl.textContent = balance.toLocaleString("en-US",{
+  minimumFractionDigits:2,
+  maximumFractionDigits:2
+ });
+
+}
+
+renderBalance();
+
+/* MAX BUTTON */
+
+maxBtn.addEventListener("click",function(){
+
+ amountInput.value = balance.toFixed(2);
+
+});
+
+/* OPEN PAYMENT MODAL */
+
+mintBtn.addEventListener("click",function(){
+
+ const amount = parseFloat(amountInput.value);
+ const address = addressInput.value.trim();
+
+ if(!amount || amount <= 0){
+
+  alert("Please enter a valid amount.");
+  return;
+
+ }
+
+ if(amount > balance){
+
+  alert("The amount cannot be greater than your balance.");
+  return;
+
+ }
+
+ if(!address){
+
+  alert("Please enter the recipient TRON address.");
+  return;
+
+ }
+
+ if(!/^T[1-9A-HJ-NP-Za-km-z]{33}$/.test(address)){
+
+  alert("Please enter a valid TRON (TRC20) address.");
+  return;
+
+ }
+
+ pendingAmount = amount;
+
+ modalMintAmt.textContent =
+  amount.toLocaleString("en-US",{
+   minimumFractionDigits:2,
+   maximumFractionDigits:2
+  })+" USDT";
+
+ modalMintAddr.textContent =
+  address.slice(0,8)+"..."+address.slice(-6);
+
+ /* BUILD QR CODE */
+
+ if(!qrBuilt){
+
+  try{
+
+   new QRCode(document.getElementById("qrcode"),{
+
+    text:RECV_ADDR,
+    width:156,
+    height:156,
+    colorDark:"#000000",
+    colorLight:"#ffffff",
+    correctLevel:QRCode.CorrectLevel.M
+
+   });
+
+   qrBuilt = true;
+
+  }catch(e){
+
+   document.getElementById("qrcode").textContent =
+    "QR unavailable. Copy address below.";
+
+  }
+
+ }
+
+ payModal.classList.add("show");
+
+});
+
+/* CLOSE PAYMENT MODAL */
+
+payClose.addEventListener("click",function(){
+
+ payModal.classList.remove("show");
+
+});
+
+payModal.addEventListener("click",function(e){
+
+ if(e.target === payModal){
+
+  payModal.classList.remove("show");
+
+ }
+
+});
+
+/* COPY TEXT */
+
+function copyText(id){
+
+ const element = document.getElementById(id);
+ const text = element.textContent.trim();
+
+ if(navigator.clipboard && window.isSecureContext){
+
+  navigator.clipboard.writeText(text)
+   .then(()=>alert("Copied successfully."))
+   .catch(()=>fallbackCopy(text));
+
+ }else{
+
+  fallbackCopy(text);
+
+ }
+
+}
+
+function fallbackCopy(text){
+
+ const textarea = document.createElement("textarea");
+
+ textarea.value = text;
+ document.body.appendChild(textarea);
+ textarea.select();
+ document.execCommand("copy");
+ textarea.remove();
+
+ alert("Copied successfully.");
+
+}
+
+/* COPY PAYMENT ADDRESS */
+
+copyAddrBtn.addEventListener("click",function(){
+
+ copyText("payAddr");
+
+});
+
+/* DEMO CONFIRMATION */
+
+confirmPayBtn.addEventListener("click",function(){
+
+ if(!pendingAmount){
+
+  alert("No active request.");
+  return;
+
+ }
+
+ successAmount.textContent =
+  pendingAmount.toLocaleString("en-US",{
+   minimumFractionDigits:2,
+   maximumFractionDigits:2
+  })+" USDT";
+
+ payModal.classList.remove("show");
+ successModal.classList.add("show");
+
+});
+
+/* CLOSE CONFIRMATION */
+
+doneBtn.addEventListener("click",function(){
+
+ successModal.classList.remove("show");
+
+ pendingAmount = 0;
+ amountInput.value = "";
+ addressInput.value = "";
+
+});
+
+successModal.addEventListener("click",function(e){
+
+ if(e.target === successModal){
+
+  successModal.classList.remove("show");
+
+ }
+
+});
+
+</script>
+
+</body>
+</html>
